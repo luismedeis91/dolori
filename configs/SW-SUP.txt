@@ -1,0 +1,24 @@
+enable
+configure terminal
+hostname SW-SUP
+banner motd #Secao 9 - Suporte - acesso restrito#
+vlan 20
+ name ARSENAL
+exit
+vlan 99
+ name HANGAR
+exit
+interface range fa0/1 - 10
+ switchport mode access
+ switchport access vlan 20
+exit
+interface range fa0/11 - 20
+ switchport mode access
+ switchport access vlan 99
+exit
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 20,99
+exit
+end
+write memory

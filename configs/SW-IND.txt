@@ -1,0 +1,24 @@
+enable
+configure terminal
+hostname SW-IND
+banner motd #Niihama - Distrito Industrial - acesso restrito#
+vlan 201
+ name PROTESES
+exit
+vlan 999
+ name LABORATORIO
+exit
+interface range fa0/1 - 10
+ switchport mode access
+ switchport access vlan 201
+exit
+interface range fa0/11 - 20
+ switchport mode access
+ switchport access vlan 999
+exit
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 201,999
+exit
+end
+write memory

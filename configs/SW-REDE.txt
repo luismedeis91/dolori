@@ -1,0 +1,24 @@
+enable
+configure terminal
+hostname SW-REDE
+banner motd #Niihama - Distrito da Rede - acesso restrito#
+vlan 311
+ name DATACENTER
+exit
+vlan 113
+ name MINISTERIO
+exit
+interface range fa0/1 - 10
+ switchport mode access
+ switchport access vlan 311
+exit
+interface range fa0/11 - 20
+ switchport mode access
+ switchport access vlan 113
+exit
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 311,113
+exit
+end
+write memory

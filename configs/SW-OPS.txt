@@ -1,0 +1,24 @@
+enable
+configure terminal
+hostname SW-OPS
+banner motd #Secao 9 - Operacoes - acesso restrito#
+vlan 3
+ name TATICA
+exit
+vlan 11
+ name CYBERBRAIN
+exit
+interface range fa0/1 - 10
+ switchport mode access
+ switchport access vlan 3
+exit
+interface range fa0/11 - 20
+ switchport mode access
+ switchport access vlan 11
+exit
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 3,11
+exit
+end
+write memory
