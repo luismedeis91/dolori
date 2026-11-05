@@ -1,0 +1,22 @@
+! ============================================================
+! GHOST-SRV (Server-PT) - Servidor DHCP remoto
+! Servidor nao usa CLI: os valores abaixo sao digitados nas abas
+! Desktop > IP Configuration e Services > DHCP
+! ============================================================
+
+[Desktop > IP Configuration > Static]
+IP Address      : 10.11.0.114
+Subnet Mask     : 255.255.255.248
+Default Gateway : 10.11.0.113
+
+[Services > DHCP > Service = On]
+
+Pool Name            Default Gateway   Start IP      Subnet Mask       Max Users
+VLAN20-ARSENAL       10.3.0.193        10.3.0.194    255.255.255.224   29
+VLAN99-HANGAR        10.3.0.225        10.3.0.226    255.255.255.240   13
+VLAN113-MINISTERIO   10.11.0.65        10.11.0.66    255.255.255.224   29
+
+Faixas entregues:
+  VLAN 20  : 10.3.0.194  a 10.3.0.222
+  VLAN 99  : 10.3.0.226  a 10.3.0.238
+  VLAN 113 : 10.11.0.66  a 10.11.0.94

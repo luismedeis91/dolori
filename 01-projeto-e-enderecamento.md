@@ -160,9 +160,9 @@ Em todos os pools, o gateway da sub-rede fica excluído da faixa entregue.
 - [x] Plano de endereçamento e plano de DHCP
 - [x] Configuração dos 4 switches (VLANs, acesso, trunk), ver `configs/`
 - [x] Topologia montada no PT, switches configurados, secao9.pkt salvo
-- [ ] Router-on-a-stick (subinterfaces)
-- [ ] RIPv2 · EIGRP 2011 · EIGRP 99
-- [ ] Redistribuição (ARAMAKI e PUPPETMASTER)
-- [ ] DHCP (pools nos roteadores, GHOST-SRV, helper-address)
-- [ ] Testes (ping/tracert/show ip route) e prints
+- [x] Router-on-a-stick (subinterfaces)
+- [x] RIPv2 · EIGRP 2011 · EIGRP 99
+- [x] Redistribuição (ARAMAKI e PUPPETMASTER)
+- [x] DHCP (pools nos roteadores, GHOST-SRV, helper-address)
+- [x] Testes (ping/tracert/show ip route) e prints
 - [ ] Relatório final

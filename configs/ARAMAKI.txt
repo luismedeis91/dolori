@@ -1,0 +1,43 @@
+! ============================================================
+! ARAMAKI - Roteador de borda RIPv2 <-> EIGRP AS 2011
+! Funcoes: redistribuicao mutua entre RIP e EIGRP 2011
+! ============================================================
+enable
+configure terminal
+hostname ARAMAKI
+no ip domain-lookup
+banner motd #Borda RIP-EIGRP - ARAMAKI - acesso restrito#
+!
+! --- Interfaces ---
+interface gigabitEthernet 0/0
+ description L2 para BATOU
+ ip address 192.168.99.6 255.255.255.252
+ no shutdown
+interface gigabitEthernet 0/1
+ description L3 para TOGUSA
+ ip address 192.168.99.9 255.255.255.252
+ no shutdown
+!
+! --- RIPv2 (lado QG) ---
+! O comando network do RIP e classful: 192.168.99.0 tambem cobre a Gi0/1 (L3).
+! A passive-interface impede o RIP de enviar atualizacoes para o lado EIGRP.
+router rip
+ version 2
+ no auto-summary
+ network 192.168.99.0
+ passive-interface gigabitEthernet 0/1
+!
+! --- EIGRP AS 2011 (lado Niihama) ---
+router eigrp 2011
+ no auto-summary
+ network 192.168.99.8 0.0.0.3
+!
+! --- Redistribuicao mutua ---
+! RIP -> EIGRP: metrica semente (banda kbps, atraso, confiabilidade, carga, MTU)
+router eigrp 2011
+ redistribute rip metric 10000 100 255 1 1500
+! EIGRP -> RIP: metrica em saltos
+router rip
+ redistribute eigrp 2011 metric 2
+end
+write memory

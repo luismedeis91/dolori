@@ -1,0 +1,48 @@
+! ============================================================
+! SAITO - Roteador do Distrito Industrial - EIGRP AS 99
+! Funcoes: gateway das VLANs 201 e 999 (router-on-a-stick),
+!          servidor DHCP local, EIGRP 99
+! ============================================================
+enable
+configure terminal
+hostname SAITO
+no ip domain-lookup
+banner motd #Niihama - SAITO - acesso restrito#
+!
+! --- Interfaces e inter-VLAN routing ---
+interface gigabitEthernet 0/0
+ description Tronco 802.1Q para SW-IND
+ no shutdown
+interface gigabitEthernet 0/0.201
+ description Gateway VLAN 201 PROTESES
+ encapsulation dot1Q 201
+ ip address 10.11.0.1 255.255.255.192
+interface gigabitEthernet 0/0.999
+ description Gateway VLAN 999 LABORATORIO
+ encapsulation dot1Q 999
+ ip address 10.11.0.97 255.255.255.240
+interface gigabitEthernet 0/1
+ description L5 para PUPPETMASTER
+ ip address 192.168.99.18 255.255.255.252
+ no shutdown
+!
+! --- DHCP no roteador (VLANs 201 e 999) ---
+ip dhcp excluded-address 10.11.0.1
+ip dhcp excluded-address 10.11.0.97
+ip dhcp pool PROTESES
+ network 10.11.0.0 255.255.255.192
+ default-router 10.11.0.1
+ip dhcp pool LABORATORIO
+ network 10.11.0.96 255.255.255.240
+ default-router 10.11.0.97
+!
+! --- EIGRP AS 99 ---
+router eigrp 99
+ no auto-summary
+ network 192.168.99.16 0.0.0.3
+ network 10.11.0.0 0.0.0.63
+ network 10.11.0.96 0.0.0.15
+ passive-interface gigabitEthernet 0/0.201
+ passive-interface gigabitEthernet 0/0.999
+end
+write memory

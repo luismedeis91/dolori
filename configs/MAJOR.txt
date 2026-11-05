@@ -1,0 +1,48 @@
+! ============================================================
+! MAJOR - Roteador do QG (rede Operacoes) - dominio RIPv2
+! Funcoes: gateway das VLANs 3 e 11 (router-on-a-stick),
+!          servidor DHCP local, RIPv2
+! ============================================================
+enable
+configure terminal
+hostname MAJOR
+no ip domain-lookup
+banner motd #Secao 9 - MAJOR - acesso restrito#
+!
+! --- Interfaces e inter-VLAN routing ---
+interface gigabitEthernet 0/0
+ description Tronco 802.1Q para SW-OPS
+ no shutdown
+interface gigabitEthernet 0/0.3
+ description Gateway VLAN 3 TATICA
+ encapsulation dot1Q 3
+ ip address 10.3.0.1 255.255.255.128
+interface gigabitEthernet 0/0.11
+ description Gateway VLAN 11 CYBERBRAIN
+ encapsulation dot1Q 11
+ ip address 10.3.0.129 255.255.255.192
+interface gigabitEthernet 0/1
+ description L1 para BATOU
+ ip address 192.168.99.1 255.255.255.252
+ no shutdown
+!
+! --- DHCP no roteador (VLANs 3 e 11) ---
+ip dhcp excluded-address 10.3.0.1
+ip dhcp excluded-address 10.3.0.129
+ip dhcp pool TATICA
+ network 10.3.0.0 255.255.255.128
+ default-router 10.3.0.1
+ip dhcp pool CYBERBRAIN
+ network 10.3.0.128 255.255.255.192
+ default-router 10.3.0.129
+!
+! --- RIPv2 ---
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.99.0
+ passive-interface gigabitEthernet 0/0.3
+ passive-interface gigabitEthernet 0/0.11
+end
+write memory

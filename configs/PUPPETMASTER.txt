@@ -1,0 +1,35 @@
+! ============================================================
+! PUPPETMASTER - Roteador de borda EIGRP AS 2011 <-> EIGRP AS 99
+! Funcoes: redistribuicao mutua entre os dois sistemas autonomos
+! ============================================================
+enable
+configure terminal
+hostname PUPPETMASTER
+no ip domain-lookup
+banner motd #Borda EIGRP 2011-99 - PUPPETMASTER - acesso restrito#
+!
+! --- Interfaces ---
+interface gigabitEthernet 0/0
+ description L4 para TOGUSA
+ ip address 192.168.99.14 255.255.255.252
+ no shutdown
+interface gigabitEthernet 0/1
+ description L5 para SAITO
+ ip address 192.168.99.17 255.255.255.252
+ no shutdown
+!
+! --- Um processo EIGRP por sistema autonomo ---
+router eigrp 2011
+ no auto-summary
+ network 192.168.99.12 0.0.0.3
+router eigrp 99
+ no auto-summary
+ network 192.168.99.16 0.0.0.3
+!
+! --- Redistribuicao mutua entre os AS (metrica convertida automaticamente) ---
+router eigrp 2011
+ redistribute eigrp 99
+router eigrp 99
+ redistribute eigrp 2011
+end
+write memory

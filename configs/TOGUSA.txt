@@ -1,0 +1,44 @@
+! ============================================================
+! TOGUSA - Roteador do Distrito da Rede - EIGRP AS 2011
+! Funcoes: gateway das VLANs 311 e 113 (router-on-a-stick),
+!          relay DHCP da VLAN 113 para o GHOST-SRV, EIGRP 2011
+! ============================================================
+enable
+configure terminal
+hostname TOGUSA
+no ip domain-lookup
+banner motd #Niihama - TOGUSA - acesso restrito#
+!
+! --- Interfaces e inter-VLAN routing ---
+interface gigabitEthernet 0/0
+ description Tronco 802.1Q para SW-REDE
+ no shutdown
+interface gigabitEthernet 0/0.311
+ description Gateway VLAN 311 DATACENTER
+ encapsulation dot1Q 311
+ ip address 10.11.0.113 255.255.255.248
+interface gigabitEthernet 0/0.113
+ description Gateway VLAN 113 MINISTERIO
+ encapsulation dot1Q 113
+ ip address 10.11.0.65 255.255.255.224
+ ip helper-address 10.11.0.114
+interface gigabitEthernet 0/1
+ description L3 para ARAMAKI
+ ip address 192.168.99.10 255.255.255.252
+ no shutdown
+interface gigabitEthernet 0/2
+ description L4 para PUPPETMASTER
+ ip address 192.168.99.13 255.255.255.252
+ no shutdown
+!
+! --- EIGRP AS 2011 ---
+router eigrp 2011
+ no auto-summary
+ network 192.168.99.8 0.0.0.3
+ network 192.168.99.12 0.0.0.3
+ network 10.11.0.112 0.0.0.7
+ network 10.11.0.64 0.0.0.31
+ passive-interface gigabitEthernet 0/0.311
+ passive-interface gigabitEthernet 0/0.113
+end
+write memory

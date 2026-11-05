@@ -1,0 +1,44 @@
+! ============================================================
+! BATOU - Roteador do QG (rede Suporte) - dominio RIPv2
+! Funcoes: gateway das VLANs 20 e 99 (router-on-a-stick),
+!          relay DHCP para o GHOST-SRV, RIPv2
+! ============================================================
+enable
+configure terminal
+hostname BATOU
+no ip domain-lookup
+banner motd #Secao 9 - BATOU - acesso restrito#
+!
+! --- Interfaces e inter-VLAN routing ---
+interface gigabitEthernet 0/0
+ description Tronco 802.1Q para SW-SUP
+ no shutdown
+interface gigabitEthernet 0/0.20
+ description Gateway VLAN 20 ARSENAL
+ encapsulation dot1Q 20
+ ip address 10.3.0.193 255.255.255.224
+ ip helper-address 10.11.0.114
+interface gigabitEthernet 0/0.99
+ description Gateway VLAN 99 HANGAR
+ encapsulation dot1Q 99
+ ip address 10.3.0.225 255.255.255.240
+ ip helper-address 10.11.0.114
+interface gigabitEthernet 0/1
+ description L1 para MAJOR
+ ip address 192.168.99.2 255.255.255.252
+ no shutdown
+interface gigabitEthernet 0/2
+ description L2 para ARAMAKI
+ ip address 192.168.99.5 255.255.255.252
+ no shutdown
+!
+! --- RIPv2 ---
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.99.0
+ passive-interface gigabitEthernet 0/0.20
+ passive-interface gigabitEthernet 0/0.99
+end
+write memory
